@@ -440,14 +440,14 @@ window.VCF_QUESTION_BANK = [
     "objective": "2.4 VMware Network Fundamentals",
     "difficulty": "Średni",
     "qtype": "Multi Select (2)",
-    "question": "An administrator is configuring an NSX Tier-0 Gateway in Active-Active High Availability mode to maximize North-South throughput using ECMP. Which two stateful services are NOT supported on an Active-Active Tier-0 Gateway (requiring placement on an Active-Standby Tier-1 Gateway instead)? (Choose two.)",
+    "question": "An administrator is configuring an NSX Tier-0 Gateway in standard stateless Active-Active High Availability mode (without Stateful Active-Active configured) to maximize North-South throughput using ECMP. Which two stateful services are NOT supported on this Tier-0 Gateway and must instead be placed on an Active-Standby Tier-1 Gateway? (Choose two.)",
     "a": "BGP dynamic routing",
     "b": "Distributed Routing (DR) between segments",
     "c": "Stateful Gateway Firewall",
     "d": "Stateful NAT (SNAT/DNAT)",
     "e": "Equal-Cost Multi-Path (ECMP) routing",
     "correct": "C, D",
-    "explanation": "Brama Tier-0 w trybie Active-Active zapewnia ECMP i BGP, ale nie obsługuje usług stanowych (stateful), takich jak Stateful NAT czy Stateful Gateway Firewall (chyba że skonfigurowano Stateful Active-Active z dedykowanym interfejsem synchronizacji stanu — klasycznie usługi stanowe umieszcza się na Tier-1 Active-Standby)."
+    "explanation": "Brama Tier-0 w standardowym bezstanowym trybie Active-Active zapewnia ECMP i BGP, ale nie obsługuje usług stanowych takich jak Stateful NAT czy Stateful Gateway Firewall (wymagają one albo Tier-1 w trybie Active-Standby, albo jawnie skonfigurowanego trybu Stateful Active-Active na Tier-0 z synchronizacją stanu)."
   },
   {
     "id": "Q031",
@@ -725,14 +725,14 @@ window.VCF_QUESTION_BANK = [
     "objective": "4.1 VCF: Deploy and Configure",
     "difficulty": "Średni",
     "qtype": "Single Choice",
-    "question": "What is the minimum number of ESX hosts required to deploy a standard VCF 9.0 Management Domain using vSAN as principal storage?",
+    "question": "What is the minimum number of ESX hosts required to deploy a production High Availability (HA) VCF 9.0 Management Domain using vSAN as principal storage?",
     "a": "6 hosts",
     "b": "2 hosts",
     "c": "3 hosts",
     "d": "4 hosts",
     "e": "",
     "correct": "D",
-    "explanation": "Standardowa domena zarządzająca (Management Domain) w VCF z vSAN wymaga minimum 4 hostów ESX, aby zapewnić odporność (FTT=1) oraz możliwość bezpiecznego przeprowadzania aktualizacji (rolling upgrades) z trybem konserwacji (maintenance mode) bez utraty nadmiarowości."
+    "explanation": "Produkcyjna domena zarządzająca (Management Domain) w modelu High Availability (HA) z vSAN wymaga minimum 4 hostów ESX, aby zapewnić odporność (FTT=1), reguły anty-afinitywności 3-węzłowego klastra NSX Manager oraz bezpieczne rolling upgrades. W trybie Simple (Non-HA / lab) VCF 9.0 dopuszcza 3 hosty dla vSAN lub 2 hosty dla NFS/FC."
   },
   {
     "id": "Q050",
@@ -1087,12 +1087,12 @@ window.VCF_QUESTION_BANK = [
     "qtype": "Single Choice",
     "question": "Which step should an administrator ALWAYS execute in VCF Lifecycle Management immediately before initiating a component upgrade across a Management or Workload Domain?",
     "a": "Disable all vSphere HA and DRS alarms",
-    "b": "Run Upgrade Prechecks (and ensure valid file-based backups/snapshots of management appliances are completed)",
+    "b": "Run Upgrade Prechecks and verify recent file-based SFTP backups of VCF management components",
     "c": "Remove the vCenter Server from Active Directory",
     "d": "Power off all tenant virtual machines in the workload domain",
     "e": "",
     "correct": "B",
-    "explanation": "Zawsze przed rozpoczęciem aktualizacji w VCF LCM należy uruchomić Upgrade Prechecks (aby wykryć problemy z certyfikatami, hasłami, miejscem na dysku, zdrowiem vSAN czy NTP) oraz zweryfikować aktualne kopie zapasowe komponentów zarządzających."
+    "explanation": "Zawsze przed rozpoczęciem aktualizacji w VCF LCM należy uruchomić Upgrade Prechecks (wykrywające problemy z certyfikatami, hasłami, miejscem na dysku, zdrowiem vSAN czy NTP) oraz zweryfikować aktualne kopie plikowe (file-based SFTP backups) dla SDDC Manager, vCenter i NSX Manager (zwykłe snapshoty działających VM nie są wspieraną metodą backupu)."
   },
   {
     "id": "Q074",
@@ -1655,14 +1655,14 @@ window.VCF_QUESTION_BANK = [
     "objective": "2.2 VMware Compute Fundamentals",
     "difficulty": "Średni",
     "qtype": "Single Choice",
-    "question": "In a vSphere HA cluster running on shared storage, an ESX host loses connectivity to the management network (cannot ping its isolation address or other hosts) while its VMs remain accessible on the production VM network. Which HA Host Isolation Response should be configured if the administrator wants running VMs to stay online during a transient management network outage?",
+    "question": "In a vSphere HA cluster backed by external shared VMFS/NFS storage, an ESX host loses connectivity to the management network (cannot ping its isolation address or other hosts) while its VMs remain accessible on a separate production VM network. Which HA Host Isolation Response should be configured if the administrator wants running VMs to stay online during a transient management network outage?",
     "a": "Power off and restart VMs",
     "b": "Shut down and restart VMs",
     "c": "Terminate host immediately via IPMI",
     "d": "Disabled (Leave powered on)",
     "e": "",
     "correct": "D",
-    "explanation": "Ustawienie Host Isolation Response na 'Disabled (Leave powered on)' utrzymuje maszyny wirtualne włączone podczas utraty sieci zarządzającej (np. awarii przełącznika management), co jest szczególnie zalecane w klastrach z oddzieloną siecią produkcyjną i przy vSAN (gdzie stosuje się Power Off tylko gdy faktycznie wymagane przez politykę rozdzielenia)."
+    "explanation": "Ustawienie Host Isolation Response na 'Disabled (Leave powered on)' utrzymuje maszyny wirtualne włączone podczas chwilowej awarii sieci zarządzającej w klastrach z tradycyjnym zewnętrznym storage (VMFS/NFS) i oddzieloną siecią produkcyjną VM. Uwaga: dla klastrów vSAN zalecaną przez VMware praktyką jest natomiast 'Power off and restart VMs', ponieważ odizolowany host vSAN traci kworum pamięci masowej."
   },
   {
     "id": "Q112",
@@ -2030,14 +2030,14 @@ window.VCF_QUESTION_BANK = [
     "objective": "2.5 vSphere Kubernetes Service (VKS)",
     "difficulty": "Podstawowy",
     "qtype": "Single Choice",
-    "question": "Which command-line workflow does a developer use to authenticate to a vSphere Supervisor and automatically retrieve a kubeconfig context for a target VKS cluster?",
+    "question": "Which command-line workflow using the vSphere Plugin for kubectl allows a developer to authenticate directly to a vSphere Supervisor and retrieve a kubeconfig context for a target VKS cluster?",
     "a": "kubectl vsphere login --server=<supervisor-ip> --vsphere-username=<user> --tanzu-kubernetes-cluster-name=<cluster>",
     "b": "ssh root@esx-host --get-kubeconfig",
     "c": "esxcli k8s auth login",
     "d": "nsxcli get kubeconfig",
     "e": "",
     "correct": "A",
-    "explanation": "Deweloperzy używają wtyczki vSphere Plugin for kubectl i polecenia `kubectl vsphere login`, aby uwierzytelnić się w vSphere Supervisor (przez VCF SSO / vCenter) i automatycznie pobrać konteksty kubeconfig dla przestrzeni nazw oraz klastrów VKS."
+    "explanation": "Przy bezpośrednim dostępie przez wtyczkę vSphere Plugin for kubectl stosuje się polecenie `kubectl vsphere login`, które uwierzytelnia użytkownika w vSphere Supervisor i pobiera kontekst kubeconfig. W VCF 9.0 Broadcom udostępnia i promuje również zunifikowane narzędzie VCF CLI (`vcf context login` / `vcf context use`), które zarządza kontekstami zarówno dla Supervisor/VKS, jak i VCF Automation."
   },
   {
     "id": "Q137",
@@ -2255,14 +2255,14 @@ window.VCF_QUESTION_BANK = [
     "objective": "4.1 VCF: Deploy and Configure",
     "difficulty": "Zaawansowany",
     "qtype": "Single Choice",
-    "question": "In a VCF 9.0 deployment, why must the NSX Edge Node TEP subnet be on a separate VLAN/subnet (or properly routed) from the ESX Host TEP subnet when Edge Nodes run as VMs on the same ESX hosts?",
-    "a": "Because BGP packets are carried inside the vSAN vmkernel interface",
-    "b": "Because ESX hosts use VXLAN while NSX Edge Nodes use MPLS",
-    "c": "Because NSX Edge VM TEPs cannot use the exact same VLAN as the underlying ESX Host TEPs on the same VDS without causing hairpinning/forwarding conflicts, so separate routed VLANs are required as standard design",
-    "d": "Because Edge Nodes do not support Jumbo Frames above 1500 MTU",
+    "question": "In a VCF 9.0 deployment running NSX on a Converged vSphere Distributed Switch (VDS), which statement accurately describes VLAN design between NSX Edge VM TEPs and ESX Host TEPs?",
+    "a": "NSX Edge VM TEPs must share the vSAN vmkernel port group without Layer 3 routing",
+    "b": "NSX Edge Nodes use VXLAN while ESX hosts use MPLS, so they cannot establish overlay tunnels together",
+    "c": "On a Converged VDS in VCF 9.0, NSX Edge VM TEPs can share the same VLAN as ESX Host TEPs, though placing Edge TEPs on a separate routed VLAN remains a common design choice for Layer 2 isolation",
+    "d": "NSX Edge VM TEPs do not support Jumbo Frames above 1500 MTU on a Converged VDS",
     "e": "",
     "correct": "C",
-    "explanation": "Zgodnie z architekturą VCF/NSX, punkty Edge TEP umieszczone na maszynach NSX Edge powinny korzystać z osobnego VLAN-u/podsieci rutowanej przez sieć fizyczną (L3) do VLAN-u Host TEP, co zapewnia czyste i wspierane przekazywanie tuneli GENEVE."
+    "explanation": "W nowoczesnym NSX (od 3.1.3+ / 4.x) i VCF 9.0 na Converged VDS punkty Edge VM TEP i Host TEP mogą współdzielić ten sam VLAN (w przeciwieństwie do historycznego ograniczenia na dawnym N-VDS), jednak wydzielenie osobnego rutowanego VLAN-u dla Edge TEP nadal bywa stosowane jako czytelny wzorzec separacji domen rozgłoszeniowych."
   },
   {
     "id": "Q152",
@@ -2330,14 +2330,14 @@ window.VCF_QUESTION_BANK = [
     "objective": "4.1 VCF: Deploy and Configure",
     "difficulty": "Podstawowy",
     "qtype": "Single Choice",
-    "question": "In VCF 9.0, what is the minimum number of ESX hosts required to deploy a new VI Workload Domain using NFS v3 or VMFS on FC as principal storage (as opposed to a 4-host Management Domain)?",
-    "a": "3 hosts (minimum recommended for HA/vSphere cluster operations, or 3+ for vSAN)",
-    "b": "8 hosts",
+    "question": "In VCF 9.0, what is the minimum number of ESX hosts required to deploy a new VI Workload Domain using NFS v3 or VMFS on Fibre Channel (FC) as principal storage?",
+    "a": "3 hosts",
+    "b": "4 hosts",
     "c": "2 hosts",
     "d": "1 host",
     "e": "",
-    "correct": "A",
-    "explanation": "Standardowe minimum dla nowego VI Workload Domain w VCF (z vSAN lub zewnętrznym storage produkcyjnym z zachowaniem wysokiej dostępności i rolling upgrades) to 3 hosty ESX (w porównaniu do minimum 4 hostów w Management Domain)."
+    "correct": "C",
+    "explanation": "W VCF 9.0 minimalna liczba hostów ESX dla nowego VI Workload Domain zależy od typu pamięci głównej (Principal Storage): dla zewnętrznego storage NFS v3 lub VMFS on FC wymagane są minimum 2 hosty ESX (ponieważ kworum pamięci masowej zapewnia zewnętrzna macierz). Minimum 3 hosty obowiązują dla vSAN (OSA/ESA), a 4 hosty dla produkcyjnego HA Management Domain."
   },
   {
     "id": "Q157",
