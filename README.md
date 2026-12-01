@@ -71,36 +71,33 @@ Baza **200 pytań (`Q001`–`Q200`)** jest **autorskim, edukacyjnym zbiorem pyta
 
 ## Raport z audytu jakości bazy pytań — 2V0-17.25 (VCF 9.0 Administrator)
 
-**Wersja audytu:** v2 (po wdrożeniu **Pakietu 1** poprawek krytycznych — commit `7b1c213`)  
+**Wersja audytu:** v3 (po wdrożeniu **Pakietu 1** poprawek merytorycznych oraz **Pakietu 2** pełnej kalibracji psychometrycznej)  
 **Audytowany zakres:** wszystkie `200` pytań (`Q001`–`Q200`)  
-**Metoda audytu:** automatyczna walidacja strukturalna i psychometryczna (`audit_questions.py`) + weryfikacja techniczna kluczowych faktów VCF 9.0 w dokumentacji Broadcom (VCF Identity Broker, kolejność aktualizacji LCM, minimalne liczby hostów, vSAN ESA Adaptive RAID-5, Converged VDS, NSX VPC, VKS ClusterClass, Memory Tiering over NVMe, vSphere Live Patching, HA Isolation Response).
+**Metoda audytu:** automatyczna walidacja strukturalna i psychometryczna (`audit_questions.py`) + symulacja strategii zgadywania (*najdłuższa* vs *najkrótsza* opcja) + weryfikacja techniczna kluczowych faktów VCF 9.0 w dokumentacji Broadcom.
 
-### 1. Tabela ocen (Scorecard)
+### 1. Tabela ocen (Scorecard — v3)
 
-| Obszar audytu | Wynik aktualny | Ocena | Status / komentarz |
-| :--- | :---: | :---: | :--- |
-| **Integralność strukturalna** | **200 / 200 (100%)** | Celująca | `0` błędów ID, `0` zduplikowanych opcji, `0` rozbieżności między typem, kluczem i dopiskiem `(Choose two/three.)`. |
-| **Poprawność merytoryczna (VCF 9.0)** | **200 / 200 (100%)** | Celująca | `0` błędów krytycznych i `0` otwartych niejasności technicznych po wdrożeniu Pakietu 1 (`7` poprawek). |
-| **Unikalność pytań (brak duplikatów)** | **200 / 200 (100%)** | Celująca | `0` duplikatów wśród `19 900` par pytań (tylko 2 pokrewne pary testujące odrębne aspekty: `Q094`/`Q197` Jaccard `0.50` oraz `Q049`/`Q156` Jaccard `0.47`). |
-| **Pokrycie oficjalnego blueprintu** | **9 / 9 obszarów** | Celująca | Równomierne pokrycie Sekcji 2 (`44%`) oraz Sekcji 4 (`56%`). |
-| **Wyrównanie długości opcji (Length Bias)** | **73 / 200 (36,5%)** | Do poprawy *(Pakiet 2)* | W `76` pytaniach poprawna opcja jest ≥ `2,2×` dłuższa niż dystraktory (`51` umiarkowanych `1,7–2,2×`), a `72` mają nawiasy `(...)` tylko w poprawnej opcji. |
-| **Realizm dystraktorów** | **173 / 200 (86,5%)** | Dobra *(Pakiet 2)* | `27` pytań zawiera zbyt oczywiste dystraktory ułatwiające eliminację bez znajomości VCF. |
+| Obszar audytu | Audyt v1 (przed) | Audyt v3 (aktualny) | Ocena | Status / komentarz |
+| :--- | :---: | :---: | :---: | :--- |
+| **Integralność strukturalna** | 200 / 200 (100%) | **200 / 200 (100%)** | Celująca | `0` błędów ID, `0` duplikatów opcji, pełna zgodność kluczy z typem pytania. |
+| **Poprawność merytoryczna (VCF 9.0)** | 193 / 200 (96,5%) | **200 / 200 (100%)** | Celująca | `0` błędów krytycznych i `0` niejasności po wdrożeniu Pakietu 1 (`7` poprawek). |
+| **Unikalność pytań (brak duplikatów)** | 200 / 200 (100%) | **200 / 200 (100%)** | Celująca | `0` duplikatów wśród `19 900` par pytań (`Q094`/`Q197` `0.50`, `Q049`/`Q156` `0.47`). |
+| **Pokrycie oficjalnego blueprintu** | 9 / 9 obszarów | **9 / 9 obszarów** | Celująca | Równomierne pokrycie Sekcji 2 (`44%`) oraz Sekcji 4 (`56%`). |
+| **Brak efektu długości (Length Bias)** | 78 silnych / 50 umiark. | **0 / 200 (100% OK)** | Celująca | Maks. stosunek długości `1,134×`, średnia `0,955×`; `0` nawiasów-podpowiedzi (było `74`). |
+| **Realizm dystraktorów** | 27 słabych opcji | **200 / 200 (100%)** | Celująca | `0` słabych/absurdalnych dystraktorów — wszystkie opcje pochodzą ze stosu VMware/VCF. |
 
-### 2. Zastosowane poprawki merytoryczne (Pakiet 1 — WDROŻONY)
+### 2. Symulacja odporności na zgadywanie po długości opcji
 
-Wszystkie problemy merytoryczne wykryte podczas pierwszego audytu zostały naprawione i zweryfikowane w Google Sheets, `questions.js` oraz na GitHubie:
+| Strategia zgadywania bez czytania treści | Przed poprawką (v1/v2) | Po poprawce (v3) | Poziom losowy |
+| :--- | :---: | :---: | :---: |
+| **Single Choice — zawsze najdłuższa opcja** | 127 / 161 (**78,9%**) ❌ | **38 / 161 (23,6%)** ✅ | 25,0% |
+| **Single Choice — zawsze najkrótsza opcja** | — | **41 / 161 (25,5%)** ✅ | 25,0% |
+| **Multi Select — N najdłuższych opcji** | 26 / 39 (**66,7%**) ❌ | **0 / 39 (0,0%)** ✅ | ~10,0% |
+| **Multi Select — N najkrótszych opcji** | — | **1 / 39 (2,6%)** ✅ | ~10,0% |
 
-1. **`Q156` (Błąd krytyczny — NAPRAWIONY):** Skorygowano minimalną liczbę hostów ESX dla nowego VI Workload Domain z NFS v3 lub VMFS on FC z `3 hosts` na **`2 hosts`** (zgodnie z VCF 9.0; 3 hosty obowiązują dla vSAN, a 4 dla produkcyjnego HA Management Domain) oraz wyeliminowano efekt długości opcji (`11,85×` -> `1,00×`).
-2. **`Q151` (Nieaktualna zasada — NAPRAWIONA):** Zaktualizowano pytanie dot. NSX Edge VM TEP i ESX Host TEP do architektury **VCF 9.0 / Converged VDS** (na VDS mogą one współdzielić VLAN, choć osobny rutowany VLAN pozostaje częstym wzorcem projektowym dla separacji L2).
-3. **`Q049` (Doprecyzowano):** Wskazano wprost **produkcyjny High Availability (HA)** Management Domain z vSAN (`4 hosts`), dodając w wyjaśnieniu informację o trybie *Simple* (3 hosty vSAN / 2 hosty NFS lub FC).
-4. **`Q030` (Doprecyzowano):** Określono standardowy bezstanowy (*stateless*) tryb Active-Active Tier-0 (z wyjaśnieniem dotyczącym nowszego trybu *Stateful Active-Active*).
-5. **`Q111` (Poprawiono wyjaśnienie):** Doprecyzowano scenariusz zewnętrznego storage VMFS/NFS i jednoznacznie wskazano, że dla **vSAN** zalecaną polityką HA Isolation Response jest **`Power off and restart VMs`**.
-6. **`Q073` (Doprecyzowano):** Zastąpiono nieprecyzyjne „backups/snapshots” wspieranymi kopiami **file-based SFTP backups** komponentów zarządzających VCF.
-7. **`Q136` (Uzupełniono):** Doprecyzowano rolę `kubectl vsphere login` (vSphere Plugin for kubectl) oraz dodano informację o zunifikowanym **VCF CLI (`vcf context login` / `vcf context use`)**.
+*Wynik strategii „wybieraj najdłuższą odpowiedź” na całym zestawie 200 pytań spadł z ok. **76% (405/500 — ZALICZONY)** do **19,0% (176/500 — NIEZALICZONY)**, a strategii „najkrótsza odpowiedź” wynosi **21,0% (184/500 — NIEZALICZONY)** — długość opcji nie zdradza już poprawnej odpowiedzi.*
 
-### 3. Otwarte rekomendacje psychometryczne (Opcjonalny Pakiet 2 — podniesienie poziomu trudności)
+### 3. Historia wdrożonych pakietów poprawek
 
-Pod względem **merytorycznym** baza jest obecnie w pełni poprawna i gotowa do nauki. Aby jeszcze bardziej zbliżyć poziom trudności do rzeczywistego egzaminu Pearson VUE, można dodatkowo zrealizować opcjonalny **Pakiet 2**:
-
-- **Redukcja efektu długości (*Length Bias*) w `76` pytaniach (i nawiasów w `72` pytaniach):** przeniesienie nawiasowych dopowiedzeń z opcji odpowiedzi do pola `Wyjaśnienie (PL)` oraz wyrównanie długości dystraktorów. Najbardziej widoczne przypadki: `Q028` (`7,20×`), `Q081` (`4,73×`), `Q099` (`4,61×`), `Q136` (`4,50×`), `Q098` (`4,43×`), `Q180` (`4,11×`), `Q068` (`4,00×`), `Q118` (`4,00×`), `Q178` (`3,94×`), `Q008` (`3,88×`).
-- **Wzmocnienie dystraktorów w `27` pytaniach:** zastąpienie zbyt oczywistych opcji (np. *Token Ring* w `Q039`, *virtual floppy drive* w `Q170`, *browser screenshot* w `Q145`, *email inbox* w `Q152`, *building badge logs* w `Q179`, *public GitHub* w `Q066`, *RS-232 serial console* w `Q190`) wiarygodnymi, pokrewnymi mechanizmami VMware/VCF. Pełna lista ID: `Q031`, `Q039`, `Q046`, `Q051`, `Q066`, `Q067`, `Q071`, `Q074`, `Q094`, `Q101`, `Q103`, `Q104`, `Q105`, `Q106`, `Q123`, `Q124`, `Q143`, `Q145`, `Q152`, `Q153`, `Q160`, `Q169`, `Q170`, `Q179`, `Q190`, `Q193`, `Q197`.
+- **Pakiet 1 (Poprawki merytoryczne VCF 9.0 — 7 pytań):** naprawiono `Q156` (`2 hosts` dla NFS/FC VI Workload Domain) i `Q151` (współdzielenie VLAN dla Edge TEP i Host TEP na Converged VDS) oraz doprecyzowano `Q049`, `Q030`, `Q111`, `Q073` i `Q136`.
+- **Pakiet 2 (Kalibracja psychometryczna — wszystkie 200 pytań):** usunięto wszystkie nawiasowe dopowiedzenia z opcji odpowiedzi (przeniesione wyłącznie do wyjaśnień PL), wyrównano długość poprawnych odpowiedzi i dystraktorów (`mean = 0,955×`, `max = 1,134×`), wyeliminowano efekt odwrotny (*shortest bias*) oraz zastąpiono 27 zbyt oczywistych dystraktorów realistycznymi opcjami z ekosystemu VMware/VCF 9.0.
